@@ -1,5 +1,12 @@
 package demo;
 
+import io.vanillabp.spi.cockpit.BusinessCockpitService;
+import io.vanillabp.spi.cockpit.usertask.PrefilledUserTaskDetails;
+import io.vanillabp.spi.cockpit.usertask.UserTaskDetails;
+import io.vanillabp.spi.cockpit.usertask.UserTaskDetailsProvider;
+import io.vanillabp.spi.cockpit.workflow.PrefilledWorkflowDetails;
+import io.vanillabp.spi.cockpit.workflow.WorkflowDetails;
+import io.vanillabp.spi.cockpit.workflow.WorkflowDetailsProvider;
 import io.vanillabp.spi.process.ProcessService;
 import io.vanillabp.spi.service.BpmnProcess;
 import io.vanillabp.spi.service.TaskId;
@@ -25,6 +32,9 @@ public class DemoWorkflow {
 
     @Autowired
     private ProcessService<DemoAggregate> processService;
+
+    @Autowired
+    private BusinessCockpitService<DemoAggregate> businessCockpitService;
 
     public void startDemo(final String id) throws Exception {
         
@@ -54,7 +64,8 @@ public class DemoWorkflow {
 
     }
     
-    @WorkflowTask
+    @WorkflowTask(taskDefinition = "processTask1")
+    @WorkflowTask(taskDefinition = "processTask2")
     public void processTask(
             final DemoAggregate demo,
             @TaskId final String taskId) throws Exception {
@@ -62,15 +73,27 @@ public class DemoWorkflow {
         logger.info("UserTask ID: '{}' -> {}", taskId, entityManager.contains(demo));
 
     }
-/*
-    @UserTaskDetailsProvider(taskDefinition = "processTask")
+
+    @UserTaskDetailsProvider(taskDefinition = "processTask1")
+    @UserTaskDetailsProvider(taskDefinition = "processTask2")
     public UserTaskDetails processTaskDetails(
             final PrefilledUserTaskDetails details) {
 
+        logger.info("UserTask Details ID: '{}' -> {}", details.getId(), details.getBpmnTaskId());
         return details;
 
     }
-*/
+
+    @WorkflowDetailsProvider
+    public WorkflowDetails demoDetails(
+            final PrefilledWorkflowDetails details,
+            final DemoAggregate aggregate) {
+
+        logger.info("Workflow DetailsID: '{}' -> {}", aggregate.getId(), details.getBpmnProcessId());
+        return details;
+
+    }
+
     public void completeUserTask(
             final DemoAggregate demo,
             final String taskId) {
@@ -81,7 +104,8 @@ public class DemoWorkflow {
         processService.completeUserTask(demo, taskId);
         
     }
-    
+
+    /*
     @WorkflowTask(taskDefinition = "logError")
     public void logErrorOnFailure(
             final DemoAggregate demo) {
@@ -90,5 +114,5 @@ public class DemoWorkflow {
         demo.setSuccess(true);
         
     }
-    
+    */
 }

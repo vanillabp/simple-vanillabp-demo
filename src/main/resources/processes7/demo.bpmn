@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0q5zof8" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.14.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.18.0">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0q5zof8" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.28.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.18.0">
   <bpmn:process id="DemoWorkflow" isExecutable="true" camunda:historyTimeToLive="100">
     <bpmn:startEvent id="StartEvent_1" name="demo wanted">
       <bpmn:outgoing>Flow_1shw5eh</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:sequenceFlow id="Flow_1shw5eh" sourceRef="StartEvent_1" targetRef="Activity_1wsqbnn" />
+    <bpmn:sequenceFlow id="Flow_1shw5eh" sourceRef="StartEvent_1" targetRef="ProcessTask1" />
     <bpmn:endEvent id="Event_11xa4o5" name="demo done">
       <bpmn:incoming>Flow_07shnb3</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:sequenceFlow id="Flow_1cwn2je" sourceRef="Activity_1wsqbnn" targetRef="Gateway_1i2ce8x" />
+    <bpmn:sequenceFlow id="Flow_1cwn2je" sourceRef="ProcessTask1" targetRef="Gateway_1i2ce8x" />
     <bpmn:exclusiveGateway id="Gateway_1i2ce8x" name="success?" default="Flow_0hhyffi">
       <bpmn:incoming>Flow_1cwn2je</bpmn:incoming>
       <bpmn:outgoing>Flow_0hhyffi</bpmn:outgoing>
@@ -18,15 +18,11 @@
     <bpmn:endEvent id="Event_0gpa17q" name="demo aborted">
       <bpmn:incoming>Flow_16necjo</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:sequenceFlow id="Flow_0e0tg9v" name="no" sourceRef="Gateway_1i2ce8x" targetRef="Activity_18r3z00">
+    <bpmn:sequenceFlow id="Flow_0e0tg9v" name="no" sourceRef="Gateway_1i2ce8x" targetRef="ProcessTask2">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${not success}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_16necjo" sourceRef="Activity_18r3z00" targetRef="Event_0gpa17q" />
-    <bpmn:serviceTask id="Activity_18r3z00" name="Log error" camunda:expression="${logError}">
-      <bpmn:incoming>Flow_0e0tg9v</bpmn:incoming>
-      <bpmn:outgoing>Flow_16necjo</bpmn:outgoing>
-    </bpmn:serviceTask>
-    <bpmn:userTask id="Activity_1wsqbnn" name="Do what&#10;people do" camunda:formKey="processTask">
+    <bpmn:sequenceFlow id="Flow_16necjo" sourceRef="ProcessTask2" targetRef="Event_0gpa17q" />
+    <bpmn:userTask id="ProcessTask1" name="Do what&#10;people do" camunda:formKey="processTask1">
       <bpmn:incoming>Flow_1shw5eh</bpmn:incoming>
       <bpmn:incoming>Flow_019xtds</bpmn:incoming>
       <bpmn:outgoing>Flow_1cwn2je</bpmn:outgoing>
@@ -35,12 +31,16 @@
       <bpmn:outgoing>Flow_019xtds</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_03oa9t4" messageRef="Message_2u7i6kp" />
     </bpmn:startEvent>
-    <bpmn:sequenceFlow id="Flow_019xtds" sourceRef="Event_1bhwo30" targetRef="Activity_1wsqbnn" />
+    <bpmn:sequenceFlow id="Flow_019xtds" sourceRef="Event_1bhwo30" targetRef="ProcessTask1" />
     <bpmn:sequenceFlow id="Flow_07shnb3" sourceRef="Activity_0j5vvc1" targetRef="Event_11xa4o5" />
     <bpmn:receiveTask id="Activity_0j5vvc1" name="Wait for event &#39;Continue&#39;" messageRef="Message_1g2baqp">
       <bpmn:incoming>Flow_0hhyffi</bpmn:incoming>
       <bpmn:outgoing>Flow_07shnb3</bpmn:outgoing>
     </bpmn:receiveTask>
+    <bpmn:userTask id="ProcessTask2" name="Log error" camunda:formKey="processTask2">
+      <bpmn:incoming>Flow_0e0tg9v</bpmn:incoming>
+      <bpmn:outgoing>Flow_16necjo</bpmn:outgoing>
+    </bpmn:userTask>
   </bpmn:process>
   <bpmn:message id="Message_2u7i6kp" name="Start" />
   <bpmn:message id="Message_1g2baqp" name="Continue" />
@@ -70,11 +70,7 @@
           <dc:Bounds x="706" y="255" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0k28wlt_di" bpmnElement="Activity_18r3z00">
-        <dc:Bounds x="560" y="190" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0gsea3v_di" bpmnElement="Activity_1wsqbnn">
+      <bpmndi:BPMNShape id="Activity_0gsea3v_di" bpmnElement="ProcessTask1">
         <dc:Bounds x="280" y="77" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
@@ -87,6 +83,9 @@
       <bpmndi:BPMNShape id="Activity_0diw5nw_di" bpmnElement="Activity_0j5vvc1">
         <dc:Bounds x="560" y="77" width="100" height="80" />
         <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0mwhve2_di" bpmnElement="ProcessTask2">
+        <dc:Bounds x="560" y="190" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1shw5eh_di" bpmnElement="Flow_1shw5eh">
         <di:waypoint x="215" y="117" />

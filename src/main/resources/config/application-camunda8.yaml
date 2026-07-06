@@ -4,52 +4,19 @@ logging:
 
 camunda:
   client:
-    mode: oidc
+    enabled: true
+    rest-address: http://localhost:8088
+    grpc-address: http://localhost:26500
+    mode: self-managed
     auth:
-      oidc-type: keycloak
-      issuer: http://localhost:18080/auth/realms/camunda-platform
-      client-id: zeebe
-      client-secret: zecret
-    zeebe:
-      enabled: true
-      gateway-url: http://localhost:26500
-      defaults:
-        enabled: false
-    operate:
-      enabled: false
-    tasklist:
-      enabled: false
-    optimize:
-      enabled: false
-    identity:
-      enabled: false
+      token-url: http://localhost:18080/auth/realms/camunda-platform/protocol/openid-connect/token
+      client-id: orchestration
+      client-secret: secret
   zeebe:
     kafka-exporter:
       topic-name: zeebe
 
-#zeebe:
-#  client:
-#    cloud:
-#      client-id: zeebe
-#      client-secret: zecret
-#      auth-url: http://localhost:18080/auth/realms/camunda-platform/protocol/openid-connect/token
-#    broker:
-#      grpc-address: http://127.0.0.1:26500
-#    security:
-#      plaintext: true
-
 vanillabp:
-  cockpit:
-    template-loader-path: classpath:bc-templates
-    endpoint-uri: http://localhost:${server.port}
-    jwt:
-      hmacSHA256-base64: 4FTHgU8uHPy/ahy8IhXHj/K/BVlh7snSUtf3m1XWLkg=
-    kafka:
-      group-id-suffix: local
-      topics:
-        workflow: "workflows"
-        user-task: "user-tasks"
-        workflow-module: "modules"
   workflow-modules:
     Demo:
       adapters:
@@ -57,14 +24,6 @@ vanillabp:
           resources-location: classpath*:/processes8
           task-timeout: PT5M
           tenant-id: Demo
-      cockpit:
-        workflow-module-uri: ${vanillabp.cockpit.endpoint-uri}/demo
-        ui-uri-path: /remoteEntry.js
-        ui-uri-type: WEBPACK_MF_REACT
-        i18n-languages:
-          - de
-          - en
-        bpmn-description-language: en
       workflows:
         DemoWorkflow:
           tasks:
@@ -72,3 +31,6 @@ vanillabp:
               adapters:
                 camunda8:
                   task-timeout: PT3S
+  cockpit:
+    kafka:
+      group-id-suffix: "${spring.application.name}"

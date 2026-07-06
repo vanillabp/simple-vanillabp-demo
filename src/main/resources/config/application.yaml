@@ -30,3 +30,27 @@ spring:
       path: /h2
 
 workerId: test
+
+vanillabp:
+  cockpit:
+    template-loader-path: classpath:bc-templates
+    endpoint-uri: http://localhost:${server.port}
+    jwt:
+      hmacSHA256-base64: 4FTHgU8uHPy/ahy8IhXHj/K/BVlh7snSUtf3m1XWLkg=
+    rest:
+      base-url: http://localhost:9080
+      log: true
+      authentication:
+        basic: true
+        username: abc
+        password: 123
+  workflow-modules:
+    Demo:
+      cockpit:
+        workflow-module-uri: ${vanillabp.cockpit.endpoint-uri}/demo
+        ui-uri-path: /remoteEntry.js
+        ui-uri-type: WEBPACK_MF_REACT
+        i18n-languages:
+          - de
+          - en
+        bpmn-description-language: en
